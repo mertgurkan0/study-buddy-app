@@ -1,0 +1,16 @@
+2026/01/11-17:47:36.910 4fac Reusing MANIFEST C:\Users\PC\AppData\Local\Temp\flutter_tools.ce0bd28d\flutter_tools_chrome_device.f7cc351d\Default\Local Storage\leveldb/MANIFEST-000001
+2026/01/11-17:47:36.915 4fac Recovering log #21
+2026/01/11-17:47:36.916 4fac Level-0 table #25: started
+2026/01/11-17:47:36.924 4fac Level-0 table #25: 5201 bytes OK
+2026/01/11-17:47:36.934 4fac Delete type=2 #3
+2026/01/11-17:47:36.934 4fac Delete type=0 #3
+2026/01/11-17:47:36.934 4fac Delete type=0 #4
+2026/01/11-17:47:36.934 4fac Delete type=0 #10
+2026/01/11-17:47:36.934 4fac Delete type=2 #12
+2026/01/11-17:47:36.934 4fac Delete type=2 #15
+2026/01/11-17:47:36.934 4fac Delete type=0 #16
+2026/01/11-17:47:36.934 4fac Delete type=2 #17
+2026/01/11-17:47:36.934 4fac Delete type=0 #21
+2026/01/11-17:49:54.845 4980 Level-0 table #28: started
+2026/01/11-17:49:54.853 4980 Level-0 table #28: 5162 bytes OK
+2026/01/11-17:49:54.855 4980 Delete type=0 #26

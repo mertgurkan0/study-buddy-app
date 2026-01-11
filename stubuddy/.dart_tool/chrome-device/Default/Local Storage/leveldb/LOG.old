@@ -1,0 +1,21 @@
+2026/01/04-14:04:44.229 6014 Reusing MANIFEST C:\Users\PC\AppData\Local\Temp\flutter_tools.28a66d0c\flutter_tools_chrome_device.a6c6de5a\Default\Local Storage\leveldb/MANIFEST-000001
+2026/01/04-14:04:44.236 6014 Recovering log #16
+2026/01/04-14:04:44.236 6014 Level-0 table #19: started
+2026/01/04-14:04:44.244 6014 Level-0 table #19: 5322 bytes OK
+2026/01/04-14:04:44.255 6014 Delete type=2 #3
+2026/01/04-14:04:44.255 6014 Delete type=0 #3
+2026/01/04-14:04:44.255 6014 Delete type=0 #4
+2026/01/04-14:04:44.255 6014 Delete type=0 #10
+2026/01/04-14:04:44.255 6014 Delete type=0 #16
+2026/01/04-14:06:45.611 55f8 Level-0 table #22: started
+2026/01/04-14:06:45.617 55f8 Level-0 table #22: 5162 bytes OK
+2026/01/04-14:06:45.619 55f8 Delete type=0 #20
+2026/01/04-14:06:45.619 55f8 Compacting 4@0 + 1@1 files
+2026/01/04-14:06:45.625 55f8 Generated table #23@0: 49 keys, 79913 bytes
+2026/01/04-14:06:45.625 55f8 Compacted 4@0 + 1@1 files => 79913 bytes
+2026/01/04-14:06:45.627 55f8 compacted to: files[ 0 1 0 0 0 0 0 ]
+2026/01/04-14:06:45.627 55f8 Delete type=2 #12
+2026/01/04-14:06:45.627 55f8 Delete type=2 #15
+2026/01/04-14:06:45.628 55f8 Delete type=2 #17
+2026/01/04-14:06:45.628 55f8 Delete type=2 #19
+2026/01/04-14:06:45.628 55f8 Delete type=2 #22
