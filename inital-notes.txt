@@ -1,0 +1,62 @@
+analyst prompt
+--------------
+We are ideating a study buddy mobile application. This application will take the information/subject material currently studied by the user of the application. Then, based on the provided information/subject material, the app will create interactive quizzes and study material
+
+(our initial ideas with the quiz and study material&exercises were similar to the study material duolingo app. this can be a starting/initial inspiration point for the exercises. as the initial version of the app, we do not need audio-based speaking exercises, text based quizzes and study material will suffice.)
+
+in the initial-designs folder of this directory, there are design png files. as much as possible, we want to use these designs in the application to be created.
+
+the application should have multiple ways to take input from the user as knowledge source
+- image-based: a photo of a notebook/book etc. Then, with OCR the app should extract the information and form interactive quizzes
+- text-input: the user can provide a list of keywords/phrases and their matching results (such as word practice in languages. like providing translations of english words to french to the application and the app prepares match quiz between these words)
+
+work on this ideation and prepare a application development proposal/plan. I will also need an technical guidance on the mobile app development. i do not have prior knowledge on mobile app development, however we are ensured that the application should be developed for ios.
+--------------
+
+1. i do have a mac but if possible i want to use windows
+2. yes, im a software developer on a different field
+3. if it will not be a huge tech debt pain, we can postpone it as a next phase item
+4. not for now, but lets keep an open mind for it
+
+
+---
+
+
+  1. The Core Problem - What frustration or struggle are students experiencing today that makes you want to build this? Paint me a picture of someone suffering from this problem. -- they want the learning material to be customizable, and self-managable. this also allows setting up the learning phase
+  2. The "Aha" Moment - What would make a user say "finally, someone gets it!"? When would they feel the magic? -- a user that has a different/gamified learning preference can say this
+  3. Why You? - What insight, experience, or perspective do you have that makes you uniquely positioned to solve this? -- why not :)
+  4. The Dream - If StuBuddy succeeded beyond your wildest expectations, what would that look like? -- it can be a very nice self learning platform that can create learning paths and objectives with ai driven learning material management capabilities
+
+
+----
+
+Matching Pairs scoring should be more explicit to the user, i did not understand why i got my score at the end
+Multiple choices evaluation/final score part is not working
+Fill in the Blanks scoring is also not working
+
+----
+
+StudyBuddy -- name of the app
+UI elements should be same
+
+----
+
+transition pages / epic
+menu / epic
+profile & avatar & notifications / epic
+start page / epic
+
+
+-----
+As you know, our success criteria for the mvp was having the app tested by Berfin. Some more context about our app-reviewer, Berfin. She's also the designer of the initial page designs. After testing the app, she's happy about the core functions and tests & quizzes. However, she thinks that the current state of the app deviates from her initial desings a bit more that she expected. She's expecting
+- the app name to be StudyBuddy,
+- the icon of the app to the be the cute dog and the cat image in the initial designs,
+- also the use of the logo in appropriate pages would make her happy 
+
+Questions after my manual testing:
+- is the app currently in a ready state to be tested on iphone devices? (in near-future we would like to test the app on the mobile platform)
+- is the app currently in a ready state to be tested on chrome in macos devices?
+- does the current app have data persistance? can i save some study material and reuse them in later sessions?
+
+She's also expecting the user profile page to be very similar to the initial profile page she designed,
+The same goes for the Settings page. While our inital settings page is very nice, I think we can convert that page into a new version with rounded buttons format. with all of the design change requirements here, I believe we can prepare and take an design-focused development epic to proceed with scrum-aligned methods. what do you guys think?

@@ -1,0 +1,48 @@
+# This file configures the analyzer, which statically analyzes Dart code to
+# check for errors, warnings, and lints.
+#
+# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
+# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
+# invoked from the command line by running `flutter analyze`.
+
+# The following line activates a set of recommended lints for Flutter apps,
+# packages, and plugins designed to encourage good coding practices.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Avoid print statements in production code
+    avoid_print: true
+    # Prefer const constructors for widgets
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_const_declarations: true
+    # Require documentation for public APIs
+    # public_member_api_docs: true  # Disabled for MVP
+    # Prefer single quotes
+    prefer_single_quotes: true
+    # Sort constructors first
+    sort_constructors_first: true
+    # Use trailing commas for better formatting
+    require_trailing_commas: true
+    # Prefer final for local variables
+    prefer_final_locals: true
+    # Avoid empty else blocks
+    avoid_empty_else: true
+    # Avoid returning null for void
+    avoid_returning_null_for_void: true
+    # Prefer expression function bodies
+    prefer_expression_function_bodies: false
+    # Use async/await properly
+    unawaited_futures: true
+
+analyzer:
+  errors:
+    # Treat missing required parameters as error
+    missing_required_param: error
+    # Treat missing return as error
+    missing_return: error
+  exclude:
+    # Exclude generated files
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'

@@ -1,0 +1,9 @@
+installation:
+  version: 6.0.0-alpha.20
+  installDate: 2025-12-24T10:54:18.746Z
+  lastUpdated: 2025-12-24T10:54:18.746Z
+modules:
+  - core
+  - bmm
+ides:
+  - claude-code
