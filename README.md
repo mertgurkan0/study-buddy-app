@@ -93,3 +93,7 @@ stubuddy/
 ## License
 
 MIT
+
+
+## Privacy Policy                                                                                                                                                                                                                                                                                                       
+Studybuddyapp does not collect, store, or share any personal data.
