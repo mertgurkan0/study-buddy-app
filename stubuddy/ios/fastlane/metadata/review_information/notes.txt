@@ -1,0 +1,15 @@
+No sign-in is required. StudyBuddy has no account system, no login, and no server — open the app and all functionality is immediately available.
+
+The app works entirely offline. It makes no network requests at all, so no connectivity is needed to review it.
+
+Suggested review path:
+1. Launch the app and step through the three onboarding screens (or tap Skip).
+2. On the Home tab, tap the + button to create a study set, e.g. "Biology".
+3. Open the set and add two or three term/definition pairs, e.g. "Mitochondria" / "The powerhouse of the cell".
+4. Tap Study and choose any of the four quiz modes: Flashcards, Multiple Choice, Fill in the Blank, or Matching Pairs. Matching Pairs needs at least four items to be playable.
+5. Complete the quiz to see the results screen, then open the Profile tab to see points, streak, accuracy, and session history.
+6. Tap the star icon on any term to add it to Favorites, then use the Favorites tab to quiz yourself on starred items only.
+
+Notifications: the Settings tab lets you enable optional daily study reminders and pick a time. These are local notifications scheduled on the device by iOS. There is no push server and no remote notification content.
+
+Data handling: all study sets, quiz results, and progress are stored locally on the device in the app's private container. No personal data is collected or transmitted, which is why the App Privacy section is declared as "Data Not Collected".

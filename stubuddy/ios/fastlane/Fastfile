@@ -1,0 +1,316 @@
+default_platform(:ios)
+
+# StudyBuddy release automation.
+#
+# Auth: create an App Store Connect API key (Users and Access > Integrations > App Store Connect API,
+# role "App Manager"), download the .p8, and export these before running any lane:
+#
+#   export ASC_KEY_ID="XXXXXXXXXX"
+#   export ASC_ISSUER_ID="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+#   export ASC_KEY_PATH="$HOME/.appstoreconnect/AuthKey_XXXXXXXXXX.p8"
+#
+# Keep the .p8 outside this repository. It is a credential with write access to the
+# developer account and must never be committed.
+
+platform :ios do
+  before_all do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      in_house: false
+    )
+  end
+
+  desc "Build the App Store IPA with Flutter"
+  lane :build do
+    Dir.chdir("../..") do
+      sh("flutter", "clean")
+      sh("flutter", "pub", "get")
+      sh("flutter", "build", "ipa", "--release")
+    end
+  end
+
+  desc "Print what App Store Connect currently holds for this app"
+  lane :status do
+    app = Spaceship::ConnectAPI::App.find("com.stubuddy.stubuddy")
+    UI.user_error!("No app record found for com.stubuddy.stubuddy") if app.nil?
+
+    UI.header("App record")
+    UI.message("  name:          #{app.name}")
+    UI.message("  bundle id:     #{app.bundle_id}")
+    UI.message("  sku:           #{app.sku}")
+    UI.message("  primary lang:  #{app.primary_locale}")
+
+    UI.header("App Info (name, subtitle, privacy URL live here)")
+    begin
+      info = app.fetch_edit_app_info || app.fetch_live_app_info
+      info&.get_app_info_localizations&.each do |loc|
+        next unless loc.locale == "en-US"
+        UI.message("  name:          #{loc.name.inspect}")
+        UI.message("  subtitle:      #{loc.subtitle.inspect}")
+        UI.message("  privacy url:   #{loc.privacy_policy_url.inspect}")
+      end
+    rescue StandardError => e
+      UI.important("  could not read app info: #{e.message}")
+    end
+
+    UI.header("Editable version")
+    version = app.get_edit_app_store_version(platform: "IOS")
+    if version.nil?
+      UI.important("  no editable version — create one in App Store Connect")
+    else
+      UI.message("  version:       #{version.version_string}")
+      UI.message("  state:         #{version.app_store_state}")
+
+      version.get_app_store_version_localizations.each do |loc|
+        next unless loc.locale == "en-US"
+        UI.message("  description:   #{loc.description.to_s.length} chars")
+        UI.message("  keywords:      #{loc.keywords.inspect}")
+        UI.message("  promo text:    #{loc.promotional_text.to_s.length} chars")
+        UI.message("  support url:   #{loc.support_url.inspect}")
+        UI.message("  marketing url: #{loc.marketing_url.inspect}")
+      end
+
+      begin
+        build = version.build
+        UI.message("  build:         #{build.nil? ? 'NONE ATTACHED' : "#{build.version} (#{build.processing_state})"}")
+      rescue StandardError => e
+        UI.important("  build:         could not read (#{e.message})")
+      end
+
+      # deliver claims success even when it uploads nothing, so count what
+      # actually landed rather than trusting the log.
+      begin
+        total = 0
+        version.get_app_store_version_localizations.each do |loc|
+          next unless loc.locale == "en-US"
+          loc.get_app_screenshot_sets.each do |set|
+            shots = set.app_screenshots
+            total += shots.count
+            UI.message("  screenshots:   #{set.screenshot_display_type} -> #{shots.count}")
+            shots.each { |s| UI.message("                   #{s.file_name}") }
+          end
+        end
+        UI.important("  screenshots:   NONE UPLOADED") if total.zero?
+      rescue StandardError => e
+        UI.important("  screenshots:   could not read (#{e.message})")
+      end
+    end
+  end
+
+  desc "Validate metadata against App Store rules without uploading anything"
+  lane :check do
+    # include_in_app_purchases must be false: precheck cannot read IAPs via an
+    # App Store Connect API key, and it hard-fails rather than skipping. The app
+    # has no in-app purchases, so there is nothing to check.
+    #
+    # Note: deliver's `verify_only` is NOT a metadata dry-run — it validates the
+    # *binary* and requires an ipa path. precheck is the metadata check, and the
+    # local assertions below cover the limits precheck does not police.
+    precheck(default_rule_level: :warn, include_in_app_purchases: false)
+
+    verify_metadata_limits
+    verify_screenshots
+    UI.success("Metadata and screenshots look App Store ready.")
+  end
+
+  desc "Validate the built binary before uploading it"
+  lane :verify_binary do
+    UI.user_error!("No IPA at #{ipa_path} — run `fastlane build` first.") unless File.exist?(ipa_path)
+    deliver(
+      ipa: ipa_path,
+      skip_metadata: true,
+      skip_screenshots: true,
+      verify_only: true,
+      force: true,
+      run_precheck_before_submit: false
+    )
+  end
+
+  desc "Delete every screenshot on the listing. Run before `metadata` to clear duplicates."
+  lane :clear_screenshots do
+    app = Spaceship::ConnectAPI::App.find("com.stubuddy.stubuddy")
+    version = app.get_edit_app_store_version(platform: "IOS")
+    UI.user_error!("No editable version to clear screenshots from") if version.nil?
+
+    deleted = 0
+    version.get_app_store_version_localizations.each do |loc|
+      loc.get_app_screenshot_sets.each do |set|
+        set.app_screenshots.each do |shot|
+          UI.message("  deleting #{loc.locale}/#{shot.file_name}")
+          shot.delete!
+          deleted += 1
+        end
+      end
+    end
+
+    UI.success("Deleted #{deleted} screenshot(s). Run `fastlane metadata` to re-upload.")
+  end
+
+  desc "Upload metadata and screenshots only. Does not touch the binary."
+  lane :metadata do
+    meta = File.expand_path("metadata", __dir__)
+    shots = File.expand_path("screenshots", __dir__)
+
+    # deliver reports success when it finds an empty metadata directory, so
+    # prove the files are actually there before handing over.
+    desc_file = File.join(meta, "en-US", "description.txt")
+    UI.message("metadata_path:    #{meta}")
+    UI.message("screenshots_path: #{shots}")
+    UI.user_error!("Missing #{desc_file}") unless File.exist?(desc_file)
+    UI.message("description.txt:  #{File.read(desc_file).strip.length} chars on disk")
+    # Screenshots live one level down, under a locale directory.
+    local_shots = Dir.glob(File.join(shots, "*", "*.png"))
+    UI.user_error!("No screenshots under #{shots}/<locale>/") if local_shots.empty?
+    UI.message("screenshots:      #{local_shots.count} PNGs on disk")
+
+    deliver(
+      metadata_path: meta,
+      screenshots_path: shots,
+      skip_binary_upload: true,
+      skip_app_version_update: false,
+      force: true,
+      # overwrite_screenshots alone let duplicates accumulate across runs, and
+      # deliver's sync_screenshots is a flagged beta feature. Run the
+      # `clear_screenshots` lane first for a deterministic clean slate instead.
+      overwrite_screenshots: true,
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false
+    )
+
+    # deliver uploads the screenshot batch twice per run. Apple caps a device
+    # class at 10, so 7 local files land as 7 + the first 3 again. Prune by
+    # filename and assert the result matches the folder.
+    prune_duplicate_screenshots
+    assert_screenshot_count(local_shots.count)
+  end
+
+  desc "Upload the build to TestFlight for internal testing"
+  lane :beta do
+    pilot(
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+
+  desc "Upload binary, metadata and screenshots, then submit for App Store review"
+  lane :release do
+    deliver(
+      ipa: ipa_path,
+      skip_binary_upload: false,
+      force: true,
+      submit_for_review: true,
+      automatic_release: false,
+      run_precheck_before_submit: true,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        add_id_info_uses_idfa: false,
+        export_compliance_uses_encryption: false,
+        content_rights_contains_third_party_content: false
+      }
+    )
+  end
+end
+
+# Flutter writes the IPA here rather than to fastlane's default location.
+def ipa_path
+  File.expand_path("../../build/ios/ipa/StudyBuddy.ipa", __dir__)
+end
+
+def each_screenshot_set
+  app = Spaceship::ConnectAPI::App.find("com.stubuddy.stubuddy")
+  version = app.get_edit_app_store_version(platform: "IOS")
+  UI.user_error!("No editable version for com.stubuddy.stubuddy") if version.nil?
+
+  version.get_app_store_version_localizations.each do |loc|
+    loc.get_app_screenshot_sets.each { |set| yield(loc, set) }
+  end
+end
+
+# Keeps the first screenshot of each filename and deletes the rest.
+def prune_duplicate_screenshots
+  removed = 0
+  each_screenshot_set do |loc, set|
+    seen = {}
+    set.app_screenshots.each do |shot|
+      if seen[shot.file_name]
+        UI.message("  pruning duplicate #{loc.locale}/#{shot.file_name}")
+        shot.delete!
+        removed += 1
+      else
+        seen[shot.file_name] = true
+      end
+    end
+  end
+  UI.message("Pruned #{removed} duplicate screenshot(s)")
+end
+
+def assert_screenshot_count(expected)
+  actual = 0
+  each_screenshot_set { |_loc, set| actual += set.app_screenshots.count }
+
+  if actual == expected
+    UI.success("App Store Connect holds #{actual} screenshot(s), matching the local folder.")
+  else
+    UI.user_error!("Screenshot mismatch: App Store Connect has #{actual}, local folder has #{expected}.")
+  end
+end
+
+# Apple's character limits. Exceeding one is rejected at upload, so catch it here.
+METADATA_LIMITS = {
+  "name.txt" => 30,
+  "subtitle.txt" => 30,
+  "keywords.txt" => 100,
+  "promotional_text.txt" => 170,
+  "description.txt" => 4000,
+  "release_notes.txt" => 4000
+}.freeze
+
+def verify_metadata_limits
+  dir = File.expand_path("metadata/en-US", __dir__)
+  failures = []
+
+  METADATA_LIMITS.each do |file, limit|
+    path = File.join(dir, file)
+    next UI.important("#{file}: missing") unless File.exist?(path)
+
+    # Apple counts the content, not the trailing newline the editor leaves.
+    length = File.read(path).strip.length
+    marker = length > limit ? "OVER LIMIT" : "ok"
+    failures << "#{file} is #{length}/#{limit}" if length > limit
+    UI.message(format("  %-22s %4d / %-5d %s", file, length, limit, marker))
+  end
+
+  UI.user_error!("Metadata over Apple's limits: #{failures.join(', ')}") if failures.any?
+end
+
+# The 6.9" iPhone display class. Apple scales this source down for smaller
+# devices, and rejects anything that is not exactly this size or carries alpha.
+EXPECTED_SCREENSHOT_SIZE = "1320x2868".freeze
+
+def verify_screenshots
+  dir = File.expand_path("screenshots/en-US", __dir__)
+  shots = Dir.glob(File.join(dir, "*.png")).sort
+  UI.user_error!("No screenshots in #{dir}") if shots.empty?
+
+  failures = []
+  shots.each do |shot|
+    info = `sips -g pixelWidth -g pixelHeight -g hasAlpha "#{shot}" 2>/dev/null`
+    width = info[/pixelWidth: (\d+)/, 1]
+    height = info[/pixelHeight: (\d+)/, 1]
+    alpha = info[/hasAlpha: (\w+)/, 1]
+    size = "#{width}x#{height}"
+
+    problems = []
+    problems << "wrong size" unless size == EXPECTED_SCREENSHOT_SIZE
+    problems << "has alpha" if alpha == "yes"
+    failures << "#{File.basename(shot)} (#{problems.join(', ')})" if problems.any?
+
+    UI.message(format("  %-24s %-11s alpha=%-4s %s", File.basename(shot), size, alpha,
+                      problems.empty? ? "ok" : problems.join(", ")))
+  end
+
+  UI.user_error!("Screenshots not App Store ready: #{failures.join('; ')}") if failures.any?
+end

@@ -1,5 +1,5 @@
 # generated: 2024-12-27
-# updated: 2026-01-04
+# updated: 2026-03-07
 # project: study-buddy-app
 # tracking_system: file-system
 # story_location: _bmad-output/implementation-artifacts
@@ -120,3 +120,11 @@ development_status:
   8-4-redesign-profile-page: done
   8-5-redesign-settings-page: done
   epic-8-retrospective: done
+
+  # Epic 9: iOS Device Deployment & Validation
+  epic-9: done
+  9-1-set-up-flutter-ios-dev-environment: done
+  9-2-configure-signing-and-build-to-iphone: done
+  9-3-smoke-test-and-validate-persistence: done
+  9-4-fix-ios-specific-issues: done  # no issues found during smoke test
+  epic-9-retrospective: optional

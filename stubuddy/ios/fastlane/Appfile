@@ -1,0 +1,6 @@
+app_identifier("com.stubuddy.stubuddy")
+team_id("449LY59K2G")
+
+# Your Apple ID email for App Store Connect.
+# Set it here, or export FASTLANE_USER in your shell instead of hardcoding it.
+apple_id(ENV["FASTLANE_USER"])

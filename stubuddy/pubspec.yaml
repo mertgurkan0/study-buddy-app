@@ -1,7 +1,7 @@
 name: stubuddy
 description: A gamified study companion app that transforms your notes into interactive quizzes.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -23,6 +23,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # NOTE: integration_test is deliberately NOT listed here. It ships native iOS
+  # code, and Flutter bundles plugin frameworks into release builds regardless of
+  # dev_dependencies — it ended up inside a shipping IPA. tool/capture_screenshots.sh
+  # adds it temporarily and removes it again when it is done.
   drift_dev: ^2.22.0
   build_runner: ^2.4.0
   flutter_lints: ^4.0.0

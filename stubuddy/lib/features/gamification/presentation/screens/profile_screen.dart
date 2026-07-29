@@ -197,18 +197,6 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(
-              Icons.share_outlined,
-              color: StuColors.textSecondary,
-            ),
-            onPressed: () {
-              // Share functionality placeholder
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Share coming soon!')),
-              );
-            },
-          ),
         ],
       ),
     );

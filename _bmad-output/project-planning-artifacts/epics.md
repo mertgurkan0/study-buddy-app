@@ -1144,3 +1144,110 @@ So that **the UI matches Berfin's clean, modern design**.
 
 **Design Reference:** `initial-designs/settings.png`
 
+---
+
+## Epic 9: iOS Device Deployment & Validation
+
+Get StudyBuddy running on Berfin's physical iPhone with verified data persistence, enabling real-world testing on the target platform.
+
+**User value:** "I can use StudyBuddy on my iPhone, save my study sets, close the app, and pick up right where I left off"
+**Nature:** Primarily setup/configuration/guidance — minimal code changes expected
+**Prerequisites:** Mac with Xcode installed (confirmed), Flutter NOT yet installed on Mac
+
+---
+
+### Story 9.1: Set Up Flutter iOS Development Environment on Mac
+
+As a **developer**,
+I want **Flutter SDK installed and configured for iOS development on my Mac**,
+So that **I can build and deploy StudyBuddy to a physical iPhone**.
+
+**Acceptance Criteria:**
+
+**Given** a Mac with Xcode already installed
+**When** the Flutter development environment is set up
+**Then** Flutter SDK is installed and available on PATH
+**And** `flutter doctor` shows no errors for iOS development
+**And** CocoaPods is installed (`sudo gem install cocoapods` or via Homebrew)
+**And** Xcode command-line tools are configured (`xcode-select --install`)
+**And** iOS simulator launches successfully via `flutter run -d ios`
+**And** the StudyBuddy project resolves all dependencies (`cd stubuddy && flutter pub get`)
+**And** `cd stubuddy/ios && pod install` completes without errors
+
+**Guidance notes:**
+- Install Flutter via official docs or Homebrew (`brew install --cask flutter`)
+- Run `flutter doctor -v` to identify any missing components
+- Accept Xcode license if prompted (`sudo xcodebuild -license accept`)
+
+---
+
+### Story 9.2: Configure Signing & Build to Physical iPhone
+
+As a **developer**,
+I want **to build and install StudyBuddy on Berfin's physical iPhone using a free Apple ID**,
+So that **she can use the app on her actual device**.
+
+**Acceptance Criteria:**
+
+**Given** Flutter iOS toolchain is set up (Story 9.1)
+**When** building for a physical iPhone
+**Then** Xcode is configured with a free Apple ID for signing (Xcode > Preferences > Accounts)
+**And** the Runner project's Signing & Capabilities uses the free team/personal team
+**And** the Bundle Identifier is unique enough to avoid conflicts (e.g., `com.stubuddy.stubuddy`)
+**And** Berfin's iPhone is connected via USB and trusted
+**And** `flutter build ios --debug` completes successfully
+**And** the app is installed on the physical iPhone via `flutter run -d <device-id>` or Xcode
+**And** the app launches and displays the splash screen on the device
+
+**Guidance notes:**
+- On the iPhone: Settings > General > VPN & Device Management > trust the developer profile
+- Free Apple ID signing limits: app expires after 7 days, max 3 apps, re-deploy to refresh
+- If bundle ID conflicts, try a slight variation (e.g., `com.stubuddy.stubuddy.dev`)
+
+---
+
+### Story 9.3: Smoke Test & Validate Persistence on Device
+
+As a **tester (Berfin)**,
+I want **to verify all core features work on iPhone with data that persists**,
+So that **I can confidently use StudyBuddy as my daily study tool**.
+
+**Acceptance Criteria:**
+
+**Given** StudyBuddy is installed on Berfin's iPhone (Story 9.2)
+**When** performing the following test sequence:
+1. Create a study set with 5+ term/definition pairs
+2. Take a quiz (any type) and complete it
+3. Mark 2 items as favorites
+4. Force-quit the app (swipe up from app switcher)
+5. Reopen the app
+
+**Then** the study set and all items still exist after reopen
+**And** quiz history and points are preserved
+**And** favorites are preserved
+**And** streak data is preserved
+**And** all 4 quiz types (flashcard, multiple choice, fill-in-blank, matching) function correctly
+**And** UI renders properly on iPhone screen size (no overflow, no clipping)
+**And** touch targets are usable on mobile (buttons, navigation, swipe gestures)
+**And** keyboard input works correctly for study set creation and fill-in-blank quizzes
+
+---
+
+### Story 9.4: Fix iOS-Specific Issues (Contingency)
+
+As a **developer**,
+I want **to address any bugs or UI issues discovered during iPhone testing**,
+So that **Berfin has a smooth experience on her device**.
+
+**Acceptance Criteria:**
+
+**Given** issues are discovered during Story 9.3 smoke testing
+**When** fixes are applied
+**Then** all identified UI issues are resolved (layout, overflow, font scaling)
+**And** all identified functional bugs are resolved (crashes, data issues, navigation)
+**And** the app is re-deployed to Berfin's iPhone with fixes
+**And** Berfin re-validates the previously failing scenarios
+
+**Note:** This is a contingency story. If no issues are found during Story 9.3, this story is marked as done with "no issues found." Specific sub-tasks will be added as issues are discovered.
+
+

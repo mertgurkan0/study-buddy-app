@@ -46,3 +46,10 @@ analyzer:
     # Exclude generated files
     - '**/*.g.dart'
     - '**/*.freezed.dart'
+    # App Store screenshot tooling. It imports integration_test, which is added
+    # to pubspec.yaml only for the duration of tool/capture_screenshots.sh —
+    # keeping it out of the manifest is what stops Flutter bundling the test
+    # framework into release IPAs. Outside a capture run the imports do not
+    # resolve, so the analyzer would report errors for code that is fine.
+    - 'integration_test/**'
+    - 'test_driver/**'

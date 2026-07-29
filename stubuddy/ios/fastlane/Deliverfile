@@ -1,0 +1,23 @@
+app_identifier("com.stubuddy.stubuddy")
+
+# Metadata and screenshots are read from the folders next to this file.
+#
+# These MUST be absolute. A relative path is resolved against fastlane's working
+# directory (stubuddy/ios), not against this file — which silently pointed at a
+# non-existent stubuddy/ios/metadata. deliver treats an empty directory as
+# "nothing to upload" and still reports success, so the listing stayed blank
+# while the run looked clean.
+metadata_path(File.expand_path("metadata", __dir__))
+screenshots_path(File.expand_path("screenshots", __dir__))
+
+# StudyBuddy collects nothing and shows no ads.
+submission_information({
+  add_id_info_uses_idfa: false,
+  export_compliance_uses_encryption: false,
+  export_compliance_encryption_updated: false,
+  content_rights_contains_third_party_content: false
+})
+
+# Never silently clobber a listing edited in the browser without showing the diff.
+force(false)
+overwrite_screenshots(true)
